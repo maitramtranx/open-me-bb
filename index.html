@@ -13,29 +13,31 @@
    CHANGE YOUR TEXT HERE (keep the "quotes")
    ============================================ */
 const SETTINGS = {
-  envelopeText: "Happy One Month Baby <3",
+  envelopeText: "Happy Valentine's Day",
   hint:         "Pull back the arrow and let go",
   openButton:   "Shoot!",
-  windowName:   "ONE MONTH",
-  question:     "Are you still happy that you're mine?",
+  windowName:   "VALENTINE",
+  question:     "Will you be my Valentine?",
   yes:          "YES",
   no:           "NO",
-  noTexts:      ["Zeker?", "What are you doing bruv?", "Too slow", "Toch maar, YES proberen", "Hihi", "Leuk he?"],
-  happyTitle:   "Yaaay! Ik wist het wel bb!",
+  noTexts:      ["Sure?", "Nope!", "Too slow", "Try YES", "Hihi"],
+  happyTitle:   "Yay! I knew it!",
   readButton:   "Read my letter",
-  letterTitle:  "Lieve bb,",
-  letter:       "Zoveel geluk heb ik dat ik 1 maand samen mag zijn met jou.\n\nElke dag met jou maakt mijn leven een stuk gelukkiger. Ik kan niet om je weer te zien en op onze toekomst samen. Ik hou van jou <3",
-  signature:    "Liefs, jouw bb",
+  letterTitle:  "My love,",
+  letter:       "Thank you for being you.\n\nEvery day with you is a little brighter. I can't wait for all the days that come next.",
+  signature:    "Love, Juno",
 
-   / Polaroids: upload your photos to GitHub with these exact names.
+  // Polaroids: upload your photos to GitHub with these exact names.
   // Add or remove lines if you want more or fewer photos.
   photosTitle: "Us",
   photos: [
-    { file: "photo1.jpg", caption: "Our shanghai zoo date" },
+    { file: "photo1.jpg", caption: "Our first date" },
     { file: "photo2.jpg", caption: "You & me" },
-    { file: "photo3.jpg", caption: "Lieve baby" },
-    { file: "photo4.jpg", caption: "Most special place" }
+    { file: "photo3.jpg", caption: "That one day" },
+    { file: "photo4.jpg", caption: "My favourite" }
   ],
+
+  // Optional. Upload the song to GitHub first, then type its name.
   music:  ""           // example: "song.mp3"
 };
 </script>
@@ -110,19 +112,28 @@ const SETTINGS = {
   .letter { background: var(--white); border: 5px solid var(--line); border-radius: 13px; padding: 30px 26px; box-shadow: 0 16px 36px rgba(150,60,85,.2); }
   #letterText { white-space: pre-line; line-height: 1.6; margin: 18px 0; }
   #signature { text-align: right; font-weight: 600; margin: 0; }
-  #photos { display: grid; gap: 16px; margin-top: 22px; }
-  #photos img { width: 100%; display: block; border: 4px solid var(--line); border-radius: 8px; }
+  #photosTitle { text-align: center; margin: 44px 0 22px; }
+  #photos { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 16px; padding: 0 6px 60px; }
+  .polaroid { font-weight: 400; font-size: 17px; color: var(--ink); width: 100%; padding: 10px 10px 12px; border: 0; border-radius: 3px;
+    background: #fff; box-shadow: 0 8px 20px rgba(120,40,65,.25); rotate: var(--tilt);
+    transition: rotate .25s, scale .25s; animation: drop .5s ease-out backwards; }
+  .polaroid:nth-child(even) { margin-top: 22px; margin-bottom: -22px; }
+  .polaroid:active { translate: none; box-shadow: 0 8px 20px rgba(120,40,65,.25); }
+  .polaroid .pic { display: grid; place-items: center; aspect-ratio: 1; margin-bottom: 10px; overflow: hidden; background: var(--pink); color: var(--line); font-size: 44px; }
+  .polaroid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .polaroid .caption { display: block; overflow-wrap: anywhere; }
+  .polaroid.big { grid-column: 1 / -1; rotate: 0deg; margin: 0; font-size: 22px; }
+  @keyframes drop { from { opacity: 0; transform: translateY(-50px) scale(1.15); } }
   #musicBtn { position: fixed; z-index: 3; right: 14px; bottom: 18px; font-size: 16px; padding: 8px 14px; }
 
   @media (prefers-reduced-motion: reduce) {
-    .screen, .envelope, .happy #cat { animation: none; }
+    .screen, .envelope, .polaroid { animation: none; }
     #hearts { display: none; }
   }
 </style>
 </head>
 <body>
 <div id="hearts" aria-hidden="true"></div>
-
 
 <main>
   <section id="start" class="screen">
