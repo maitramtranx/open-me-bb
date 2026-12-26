@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For you ♥</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+
+<script>
+/* ============================================
+   CHANGE YOUR TEXT HERE (keep the "quotes")
+   ============================================ */
+const SETTINGS = {
+  envelopeText: "Happy Valentine's Day",
+  hint:         "Pull back the arrow and let go",
+  openButton:   "Shoot!",
+  windowName:   "VALENTINE",
+  question:     "Will you be my Valentine?",
+  yes:          "YES",
+  no:           "NO",
+  noTexts:      ["Sure?", "Nope!", "Too slow", "Try YES", "Hihi"],
+  happyTitle:   "Yay! I knew it!",
+  readButton:   "Read my letter",
+  letterTitle:  "My love,",
+  letter:       "Thank you for being you.\n\nEvery day with you is a little brighter. I can't wait for all the days that come next.",
+  signature:    "Love, Juno",
+
+  // Optional. Upload the files to GitHub first, then type their names.
+  photos: [],          // example: ["us1.jpg", "us2.jpg"]
+  music:  ""           // example: "song.mp3"
+};
+</script>
+
+<style>
+  :root {
+    --paper: #fbf3e8; --pink: #f6d3dd; --pale: #fbe6ec; --check: rgba(214,120,150,.20);
+    --line: #cf6f7d; --red: #d93a55; --ink: #7a2440; --white: #fffaf5;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center;
+    padding: 24px 16px; overflow-x: hidden; color: var(--ink);
+    font-family: "Pixelify Sans", "Courier New", monospace; font-size: 18px;
+    background: radial-gradient(circle at 15% 0, #f9d0dc, transparent 45%),
+                radial-gradient(circle at 90% 100%, #fbdcc9, transparent 45%), var(--paper);
+  }
+  main { position: relative; z-index: 1; width: 100%; max-width: 440px; }
+  #hearts { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  #hearts span { position: absolute; color: var(--red); animation: fall linear forwards; }
+  @keyframes fall { from { transform: translateY(-40px); } to { transform: translateY(110vh) rotate(50deg); } }
+
+  button {
+    font: 600 20px "Pixelify Sans", "Courier New", monospace; color: var(--red);
+    background: var(--white); border: 3px solid var(--line); border-radius: 8px;
+    padding: 11px 24px; box-shadow: 0 5px 0 var(--line); cursor: pointer; touch-action: manipulation;
+  }
+  button:active { translate: 0 3px; box-shadow: 0 2px 0 var(--line); }
+  button:focus-visible { outline: 3px dashed var(--ink); outline-offset: 5px; }
+  h1 { font-size: 28px; font-weight: 600; line-height: 1.25; margin: 0; text-wrap: balance; }
+
+  .screen { animation: pop .4s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: scale(.92); } }
+
+  /* Envelope */
+  #start { text-align: center; }
+  .envelope { position: relative; width: 240px; height: 160px; margin: 0 auto 72px; background: var(--white);
+    border: 5px solid var(--line); border-radius: 8px; animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-9px); } }
+  .flap { position: absolute; inset: 0 0 auto; height: 92px; background: var(--pink);
+    clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; transition: transform .5s; }
+  .seal { position: absolute; left: 50%; top: 64px; translate: -50% 0; font-size: 42px; line-height: 1; color: var(--red); transition: opacity .2s; }
+  .opening .flap { transform: scaleY(-1); }
+  .opening .seal { opacity: 0; }
+  #start h1 { margin-bottom: 26px; }
+
+  /* Bow and arrow */
+  #bow { position: relative; z-index: 2; display: block; margin: 0 auto; overflow: visible; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #bow:active { cursor: grabbing; }
+  #arrow { transition: opacity .25s; }
+  #hint { margin: 0 0 16px; }
+  #hint, #open { transition: opacity .2s; }
+  .shot #hint, .shot #open { opacity: 0; }
+  .shot #bow { pointer-events: none; }
+
+  /* Window */
+  .window { border: 5px solid var(--line); border-radius: 13px; overflow: hidden; box-shadow: 0 16px 36px rgba(150,60,85,.2); }
+  .bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--pink); border-bottom: 5px solid var(--line); font-weight: 600; letter-spacing: 1px; }
+  .dots { display: flex; gap: 7px; }
+  .dots i { width: 20px; height: 20px; background: var(--white); border: 3px solid var(--line); border-radius: 4px; }
+  .content { position: relative; min-height: 440px; padding: 26px 22px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 18px; text-align: center;
+    background: repeating-linear-gradient(0deg, var(--check) 0 14px, transparent 14px 28px),
+                repeating-linear-gradient(90deg, var(--check) 0 14px, transparent 14px 28px), var(--pale); }
+  #cat { width: 210px; height: 210px; image-rendering: pixelated; }
+  .happy #cat { animation: hop .5s ease-in-out infinite alternate; }
+  @keyframes hop { to { transform: translateY(-12px); } }
+  .buttons { display: flex; justify-content: center; gap: 26px; min-height: 58px; align-items: center; }
+  #yes { transition: scale .2s; }
+  #no { z-index: 2; white-space: nowrap; }
+  #no.away { position: absolute; transition: left .18s, top .18s; }
+
+  /* Letter */
+  .letter { background: var(--white); border: 5px solid var(--line); border-radius: 13px; padding: 30px 26px; box-shadow: 0 16px 36px rgba(150,60,85,.2); }
+  #letterText { white-space: pre-line; line-height: 1.6; margin: 18px 0; }
+  #signature { text-align: right; font-weight: 600; margin: 0; }
+  #photos { display: grid; gap: 16px; margin-top: 22px; }
+  #photos img { width: 100%; display: block; border: 4px solid var(--line); border-radius: 8px; }
+  #musicBtn { position: fixed; z-index: 3; right: 14px; bottom: 18px; font-size: 16px; padding: 8px 14px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .screen, .envelope, .happy #cat { animation: none; }
+    #hearts { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="hearts" aria-hidden="true"></div>
+
+<main>
+  <section id="start" class="screen">
+    <h1 data-text="envelopeText"></h1>
+    <div class="envelope" id="envelope" aria-hidden="true"><div class="flap"></div><div class="seal" id="seal">♥</div></div>
+    <svg id="bow" width="200" height="140" viewBox="0 0 200 140" aria-hidden="true">
+      <rect width="200" height="140" fill="transparent"/>
+      <polyline id="string" points="16,70 100,70 184,70" fill="none" stroke="#7a2440" stroke-width="3"/>
+      <path d="M16 70 Q30 38 64 32 Q86 28 100 12 Q114 28 136 32 Q170 38 184 70" fill="none" stroke="#cf6f7d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <g id="arrow">
+        <path d="M100 70 V-16" stroke="#7a2440" stroke-width="5"/>
+        <path d="M100 48 L88 58 V74 L100 64 L112 74 V58 Z" fill="#f2a0b5" stroke="#cf6f7d" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M100 -36 L117 -15 Q119 -2 108 -3 Q102 -4 100 -9 Q98 -4 92 -3 Q81 -2 83 -15 Z" fill="#d93a55"/>
+      </g>
+    </svg>
+    <p id="hint" data-text="hint"></p>
+    <button id="open" data-text="openButton"></button>
+  </section>
+
+  <section id="ask" class="screen window" hidden>
+    <div class="bar"><span data-text="windowName"></span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    <div class="content" id="content">
+      <h1 id="title" data-text="question" aria-live="polite"></h1>
+      <canvas id="cat" width="20" height="20" role="img" aria-label="A pixel cat holding a heart"></canvas>
+      <div class="buttons">
+        <button id="yes" data-text="yes"></button>
+        <button id="no" data-text="no"></button>
+        <button id="read" data-text="readButton" hidden></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="letter" class="screen letter" hidden>
+    <h1 data-text="letterTitle"></h1>
+    <p id="letterText" data-text="letter"></p>
+    <p id="signature" data-text="signature"></p>
+    <div id="photos"></div>
+  </section>
+</main>
+
+<button id="musicBtn" hidden>♪ Pause</button>
+
+<script>
+const $ = id => document.getElementById(id);
+document.querySelectorAll("[data-text]").forEach(el => el.textContent = SETTINGS[el.dataset.text]);
+
+/* --- Pixel cat: the left half, mirrored to the right --- */
+const HALF = [
+  "..K.......", ".KKK......", ".KPKK.....", ".KPPKKKKKK", ".KKKKKKKKK",
+  "KKKKKKKKKK", "KKWWWKKKKK", "KKWKKKKKKK", "KKWKKKKKKK", "KPPKKKKKKP",
+  "KPPKKKKKKK", ".KKKKKKKKK", "..KKKKRRRK", "..KKKRRRRR", "..KKKRRRRR",
+  "..KKKKRRRR", "...KKKKRRR", "...KKKKKRR", "...KKKKKKR", "..KKKK...."
+];
+const COLORS = { K: "#2b2226", W: "#fffaf5", P: "#f2a0b5", R: "#d93a55" };
+const ctx = $("cat").getContext("2d");
+function drawCat(eyes) {
+  ctx.clearRect(0, 0, 20, 20);
+  HALF.forEach((half, y) => {
+    if (eyes !== "open" && y >= 6 && y <= 8) half = "KKKKKKKKKK";
+    if (eyes === "blink" && y === 7) half = "KKWWWKKKKK";
+    if (eyes === "happy" && y === 6) half = "KKKWKKKKKK";
+    if (eyes === "happy" && y === 7) half = "KKWKWKKKKK";
+    [...half + [...half].reverse().join("")].forEach((c, x) => {
+      if (COLORS[c]) { ctx.fillStyle = COLORS[c]; ctx.fillRect(x, y, 1, 1); }
+    });
+  });
+}
+let happy = false;
+drawCat("open");
+setInterval(() => {
+  if (happy) return;
+  drawCat("blink");
+  setTimeout(() => { if (!happy) drawCat("open"); }, 150);
+}, 2800);
+
+/* --- Falling hearts --- */
+function heart() {
+  const s = document.createElement("span");
+  const time = 5 + Math.random() * 5;
+  s.textContent = "♥";
+  s.style.cssText = `left:${Math.random() * 100}%;top:0;font-size:${10 + Math.random() * 18}px;opacity:${.3 + Math.random() * .6};animation-duration:${time}s`;
+  $("hearts").append(s);
+  setTimeout(() => s.remove(), time * 1000);
+}
+setInterval(() => { if (!document.hidden) heart(); }, 450);
+function rainHearts() { for (let i = 0; i < 70; i++) setTimeout(heart, i * 35); }
+
+/* --- Music (only if you set a file) --- */
+let audio;
+if (SETTINGS.music) {
+  audio = new Audio(SETTINGS.music);
+  audio.loop = true;
+  audio.onplay = () => $("musicBtn").textContent = "♪ Pause";
+  audio.onpause = () => $("musicBtn").textContent = "♪ Play";
+  $("musicBtn").onclick = () => audio.paused ? audio.play() : audio.pause();
+}
+
+/* --- Step 1: shoot the envelope --- */
+const MAX_PULL = 60;
+let pull = 0, startY = null, shot = false;
+function setPull(p) {
+  pull = Math.max(0, Math.min(MAX_PULL, p));
+  $("string").setAttribute("points", `16,70 100,${70 + pull} 184,70`);
+  $("arrow").setAttribute("transform", `translate(0 ${pull})`);
+}
+// Runs step(0 → 1) over some milliseconds, then done()
+function tween(ms, step, done) {
+  const t0 = performance.now();
+  requestAnimationFrame(function frame(t) {
+    const k = Math.max(0, Math.min(1, (t - t0) / ms));
+    step(k);
+    if (k < 1) requestAnimationFrame(frame); else if (done) done();
+  });
+}
+function shoot() {
+  shot = true;
+  $("start").classList.add("shot");
+  $("envelope").style.animationPlayState = "paused";
+  if (audio) { $("musicBtn").hidden = false; audio.play().catch(() => $("musicBtn").textContent = "♪ Play"); }
+  const from = pull;
+  tween(from < MAX_PULL ? 350 : 1, k => setPull(from + (MAX_PULL - from) * k), () => {
+    const seal = $("seal").getBoundingClientRect();
+    const tip = $("bow").getBoundingClientRect().top - 36;      // arrow tip at rest
+    const target = seal.top + seal.height / 2 - 14 - tip;       // where the arrow must land
+    $("string").setAttribute("points", "16,70 100,70 184,70");
+    tween(280, k => $("arrow").setAttribute("transform", `translate(0 ${MAX_PULL + (target - MAX_PULL) * k})`), hit);
+  });
+}
+function hit() {
+  $("envelope").animate(
+    [0, -14, 9, -6, 3, 0].map(y => ({ transform: `translateY(${y}px)` })),
+    { duration: 400, composite: "add" });
+  rainHearts();
+  setTimeout(() => { $("arrow").style.opacity = 0; $("envelope").classList.add("opening"); }, 650);
+  setTimeout(() => { $("start").hidden = true; $("ask").hidden = false; }, 1400);
+}
+$("bow").addEventListener("pointerdown", e => {
+  if (shot) return;
+  startY = e.clientY;
+  $("bow").setPointerCapture(e.pointerId);
+});
+$("bow").addEventListener("pointermove", e => { if (startY !== null && !shot) setPull(e.clientY - startY); });
+$("bow").addEventListener("pointerup", () => { if (startY !== null && !shot) { startY = null; shoot(); } });
+$("bow").addEventListener("pointercancel", () => { startY = null; if (!shot) setPull(0); });
+$("open").onclick = () => { if (!shot) shoot(); };
+
+/* --- Step 2: NO runs away, YES grows --- */
+let scale = 1, tries = 0;
+function dodge() {
+  const box = $("content"), no = $("no");
+  no.textContent = SETTINGS.noTexts[tries++ % SETTINGS.noTexts.length] || SETTINGS.no;
+  no.classList.add("away");
+  scale = Math.min(scale + .07, 1.6);
+  $("yes").style.scale = scale;
+  // Stay inside the window, above the YES button, and move a clear distance
+  const maxX = box.clientWidth - no.offsetWidth - 12;
+  const maxY = box.clientHeight - no.offsetHeight - 125;
+  const oldX = no.offsetLeft, oldY = no.offsetTop;
+  let x, y, i = 0;
+  do {
+    x = 12 + Math.random() * (maxX - 12);
+    y = 12 + Math.random() * (maxY - 12);
+  } while (Math.hypot(x - oldX, y - oldY) < 130 && ++i < 30);
+  no.style.left = x + "px";
+  no.style.top = y + "px";
+}
+$("no").addEventListener("pointerenter", e => { if (e.pointerType === "mouse") dodge(); });
+$("no").addEventListener("click", dodge);
+
+$("yes").onclick = () => {
+  happy = true;
+  drawCat("happy");
+  $("title").textContent = SETTINGS.happyTitle;
+  $("content").classList.add("happy");
+  $("yes").hidden = $("no").hidden = true;
+  $("read").hidden = false;
+  rainHearts();
+};
+
+/* --- Step 3: the letter --- */
+SETTINGS.photos.forEach(name => {
+  const img = document.createElement("img");
+  img.src = name; img.alt = "A photo of us";
+  $("photos").append(img);
+});
+$("read").onclick = () => { $("ask").hidden = true; $("letter").hidden = false; scrollTo(0, 0); };
+</script>
+</body>
+</html>
