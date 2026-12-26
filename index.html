@@ -100,9 +100,7 @@ const SETTINGS = {
   .content { position: relative; min-height: 440px; padding: 26px 22px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 18px; text-align: center;
     background: repeating-linear-gradient(0deg, var(--check) 0 14px, transparent 14px 28px),
                 repeating-linear-gradient(90deg, var(--check) 0 14px, transparent 14px 28px), var(--pale); }
-  #cat { width: 210px; height: 210px; image-rendering: pixelated; }
-  .happy #cat { animation: hop .5s ease-in-out infinite alternate; }
-  @keyframes hop { to { transform: translateY(-12px); } }
+  #hippos { flex: none; width: min(100%, 280px); height: auto; image-rendering: pixelated; }
   .buttons { display: flex; justify-content: center; gap: 26px; min-height: 58px; align-items: center; }
   #yes { transition: scale .2s; }
   #no { z-index: 2; white-space: nowrap; }
@@ -124,6 +122,7 @@ const SETTINGS = {
 </head>
 <body>
 <div id="hearts" aria-hidden="true"></div>
+
 
 <main>
   <section id="start" class="screen">
@@ -147,7 +146,7 @@ const SETTINGS = {
     <div class="bar"><span data-text="windowName"></span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
     <div class="content" id="content">
       <h1 id="title" data-text="question" aria-live="polite"></h1>
-      <canvas id="cat" width="20" height="20" role="img" aria-label="A pixel cat holding a heart"></canvas>
+      <canvas id="hippos" width="112" height="97" role="img" aria-label="The two of us as pixel hippos"></canvas>
       <div class="buttons">
         <button id="yes" data-text="yes"></button>
         <button id="no" data-text="no"></button>
@@ -160,6 +159,9 @@ const SETTINGS = {
     <h1 data-text="letterTitle"></h1>
     <p id="letterText" data-text="letter"></p>
     <p id="signature" data-text="signature"></p>
+  </section>
+  <section id="gallery" hidden>
+    <h1 id="photosTitle" data-text="photosTitle"></h1>
     <div id="photos"></div>
   </section>
 </main>
@@ -170,34 +172,75 @@ const SETTINGS = {
 const $ = id => document.getElementById(id);
 document.querySelectorAll("[data-text]").forEach(el => el.textContent = SETTINGS[el.dataset.text]);
 
-/* --- Pixel cat: the left half, mirrored to the right --- */
-const HALF = [
-  "..K.......", ".KKK......", ".KPKK.....", ".KPPKKKKKK", ".KKKKKKKKK",
-  "KKKKKKKKKK", "KKWWWKKKKK", "KKWKKKKKKK", "KKWKKKKKKK", "KPPKKKKKKP",
-  "KPPKKKKKKK", ".KKKKKKKKK", "..KKKKRRRK", "..KKKRRRRR", "..KKKRRRRR",
-  "..KKKKRRRR", "...KKKKRRR", "...KKKKKRR", "...KKKKKKR", "..KKKK...."
-];
-const COLORS = { K: "#2b2226", W: "#fffaf5", P: "#f2a0b5", R: "#d93a55" };
-const ctx = $("cat").getContext("2d");
-function drawCat(eyes) {
-  ctx.clearRect(0, 0, 20, 20);
-  HALF.forEach((half, y) => {
-    if (eyes !== "open" && y >= 6 && y <= 8) half = "KKKKKKKKKK";
-    if (eyes === "blink" && y === 7) half = "KKWWWKKKKK";
-    if (eyes === "happy" && y === 6) half = "KKKWKKKKKK";
-    if (eyes === "happy" && y === 7) half = "KKWKWKKKKK";
-    [...half + [...half].reverse().join("")].forEach((c, x) => {
-      if (COLORS[c]) { ctx.fillStyle = COLORS[c]; ctx.fillRect(x, y, 1, 1); }
-    });
-  });
+/* --- The two of us as hippos --- */
+// All drawings side by side in one picture. Each one is 62 x 81 pixels.
+const HIM = { normal: 0, blink: 1, happy: 2, surprised: 3 };
+const HER = { grumpy: 4, blink: 5, happy: 6, kiss: 7 };
+const SW = 62, SH = 81, TOP = 15;
+const HEART = [".R.R.", "RRRRR", "RRRRR", ".RRR.", "..R.."];
+const ctx = $("hippos").getContext("2d");
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let happy = false, tick = 0;
+const sprites = new Image();
+
+function drawHeart(x, y) {
+  ctx.fillStyle = "#d93a55";
+  HEART.forEach((row, r) => [...row].forEach((c, i) => { if (c === "R") ctx.fillRect(x + i, y + r, 1, 1); }));
+  ctx.fillStyle = "#ffc4cf"; ctx.fillRect(x + 1, y + 1, 1, 1);
 }
-let happy = false;
-drawCat("open");
-setInterval(() => {
-  if (happy) return;
-  drawCat("blink");
-  setTimeout(() => { if (!happy) drawCat("open"); }, 150);
-}, 2800);
+function shadow(x, w) {
+  ctx.fillStyle = "rgba(150,60,85,.22)";
+  ctx.fillRect(x + 3, 91, w - 6, 1); ctx.fillRect(x, 92, w, 3); ctx.fillRect(x + 4, 95, w - 8, 1);
+}
+// lean: how far the head moves sideways (the feet stay).
+function hippo(frame, x, y, lean) {
+  for (let r = SH - 1; r >= 0; r--) {
+    let dx = Math.round(lean * Math.min(1, (SH - r) / 42));
+    if (frame >= 4 && r < 14) dx += [0, 1, 0, -1][Math.floor(tick / 3) % 4] * (calm ? 0 : 1);  // leaves wiggle
+    ctx.drawImage(sprites, frame * SW, r, SW, 1, x + dx, y + r, SW, 1);
+  }
+}
+
+const ROUND = 40;                                   // steps in one kiss round
+function drawUs() {
+  const t = calm ? 18 : tick % ROUND;
+  let him = HIM.normal, her = HER.grumpy, near = 0; // near: 0 = apart, 1 = lips on his cheek
+  if (happy) {
+    near = t < 6 ? 0 : t < 11 ? (t - 5) / 6 : t < 25 ? 1 : t < 29 ? (29 - t) / 5 : 0;
+    her = near > .4 ? HER.kiss : HER.happy;
+    him = t >= 11 && t < 16 ? HIM.surprised : HIM.happy;   // first surprised, then happy
+  } else if (!calm) {
+    if (tick % 34 > 31) him = HIM.blink;
+    if ((tick + 15) % 42 > 39) her = HER.blink;
+  }
+  const kiss = near === 1;
+  // Before YES: the whole body goes up and down, in turns
+  const BOB = [0, 0, 1, 2, 3, 3, 2, 1];
+  const bob = shift => calm || happy ? 0 : BOB[(tick + shift) % 8];
+  const push = kiss ? (t % 6 < 3 ? 1 : 0) : 0;      // little push of the kiss
+  // Between kisses they hop. He also jumps a little when he gets the kiss.
+  const cheer = happy && !near && !calm;
+  const hop = cheer ? [0, 2, 3, 2, 0][t % 5] : 0;
+  const jump = him === HIM.surprised ? [2, 3, 2, 0, 0][t - 11] : 0;
+  ctx.clearRect(0, 0, 112, 97);
+  shadow(2, 58); shadow(61 - Math.round(near * 2), 50);
+  hippo(him, 1, TOP - hop - jump - bob(0), kiss ? -1 : 0);
+  hippo(her, 53 - Math.round(near * 2), TOP - Math.round(near * 3) - (cheer ? [2, 0, 0, 2, 3][t % 5] : 0) - bob(4), -near * 5 - push);
+  // Hearts
+  if (!happy) drawHeart(63, 10 + Math.floor(tick / 4) % 2);
+  else if (t >= 11 && t < 34) {
+    const up = t - 11;                              // they float up from the kiss
+    [[62, 36, 0], [70, 30, 5], [57, 30, 9]].forEach(([x, y, wait]) => {
+      const age = up - wait;
+      if (age >= 0 && y - age * 2 > -5) drawHeart(x + (age % 6 < 3 ? 0 : 1), y - age * 2);
+    });
+  }
+}
+sprites.onload = drawUs;
+sprites.src = "data:image/png;base64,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";
+(function loop() {
+  setTimeout(() => { tick++; if (!calm) drawUs(); loop(); }, 100);   // speed: lower = faster
+})();
 
 /* --- Falling hearts --- */
 function heart() {
@@ -295,7 +338,8 @@ $("no").addEventListener("click", dodge);
 
 $("yes").onclick = () => {
   happy = true;
-  drawCat("happy");
+  tick = 0;
+  drawUs();
   $("title").textContent = SETTINGS.happyTitle;
   $("content").classList.add("happy");
   $("yes").hidden = $("no").hidden = true;
@@ -304,12 +348,32 @@ $("yes").onclick = () => {
 };
 
 /* --- Step 3: the letter --- */
-SETTINGS.photos.forEach(name => {
+const TILTS = [-5, 4, 3, -4, -2, 5];
+SETTINGS.photos.forEach((photo, i) => {
+  const card = document.createElement("button");
+  card.className = "polaroid";
+  card.style.setProperty("--tilt", TILTS[i % TILTS.length] + "deg");
+  card.style.animationDelay = .4 + i * .2 + "s";
+  const pic = document.createElement("span");
+  pic.className = "pic";
   const img = document.createElement("img");
-  img.src = name; img.alt = "A photo of us";
-  $("photos").append(img);
+  img.alt = photo.caption || "A photo of us";
+  img.onerror = () => pic.textContent = "♥";   // no photo found: show a heart
+  img.src = photo.file;
+  pic.append(img);
+  const caption = document.createElement("span");
+  caption.className = "caption";
+  caption.textContent = photo.caption || "";
+  card.append(pic, caption);
+  card.onclick = () => card.classList.toggle("big");   // tap to make it bigger
+  $("photos").append(card);
 });
-$("read").onclick = () => { $("ask").hidden = true; $("letter").hidden = false; scrollTo(0, 0); };
+$("read").onclick = () => {
+  $("ask").hidden = true;
+  $("letter").hidden = false;
+  $("gallery").hidden = !SETTINGS.photos.length;
+  scrollTo(0, 0);
+};
 </script>
 </body>
 </html>
