@@ -8,38 +8,95 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
 
+<!-- =====================================================
+     CHANGE YOUR TEXT HERE
+     Type under each [name]. No quotes or commas needed.
+     Do not change the [names] themselves.
+     ===================================================== -->
+<script type="text/plain" id="texts">
+
+[envelopeText]
+Happy One Month Baby <3
+
+[hint]
+Pull back the arrow and let go
+
+[openButton]
+Shoot!
+
+[windowName]
+ONE MONTH TOGETHER
+
+[question]
+Are you still happy that you're being mine?
+
+[yes]
+YES
+
+[no]
+NO
+
+[noTexts]
+Zeker?
+What are u doing bruv?
+Too slow
+YES, proberen?
+Hihi
+Leuk he, schatje?
+
+[happyTitle]
+Yaaaaaay! Ik wist het wel lieve baby!
+
+[readButton]
+Read my letter
+
+[letterTitle]
+My bb,
+
+[letter]
+Zoveel geluk heb ik dat ik 1 maand samen met je mag zijn.
+
+Elke dag met jou maakt mijn leven een stuk gelukkiger. Ik kan niet wachten om je weer te zien en op onze toekomst samen bb. Ik hou van jou <3
+
+[signature]
+Liefs, jouw bb
+
+[photosTitle]
+Us
+
+[photos]
+photo1.jpg | Our Shanghai Zoo date
+photo2.jpg | You & me
+photo3.jpg | Mijn baby
+photo4.jpg | Most special place & day
+
+[music]
+
+</script>
+<!-- ============ STOP: do not change anything below ============ -->
+
 <script>
-/* ============================================
-   CHANGE YOUR TEXT HERE (keep the "quotes")
-   ============================================ */
-const SETTINGS = {
-  envelopeText: "Happy One Month Baby <3",
-  hint:         "Pull back the arrow and let go",
-  openButton:   "Shoot!",
-  windowName:   "VALENTINE",
-  question:     "Are you still happy that you're being mine?",
-  yes:          "YES",
-  no:           "NO",
-  noTexts:      ["Zeker?", "What are u doing bruv?", "Too slow", "YES, proberen?", "Hihi", "Leuk he, schatje?],
-  happyTitle:   "Yaaaaay! Ik wist het wel!",
-  readButton:   "Read my letter",
-  letterTitle:  "My bb,",
-  letter:       "Zoveel geluk heb ik dat ik 1 maand samen met je mag zijn..\n\nElke dag met jou maakt mijn leven een stuk gelukkiger. Ik kan niet wachten om je weer te zien en op onze toekomst samen bb. Ik hou van jou <3",
-  signature:    "Liefs, jouw bb",
-
-  // Polaroids: upload your photos to GitHub with these exact names.
-  // Add or remove lines if you want more or fewer photos.
-  photosTitle: "Us",
-  photos: [
-    { file: "photo1.jpg", caption: "Our Shanghai Zoo date" },
-    { file: "photo2.jpg", caption: "You & me" },
-    { file: "photo3.jpg", caption: "Lieve baby" },
-    { file: "photo4.jpg", caption: "Most special place and day" }
-  ],
-
-  // Optional. Upload the song to GitHub first, then type its name.
-  music:  ""           // example: "song.mp3"
-};
+// Reads the texts above
+const SETTINGS = {};
+{
+  const names = ["envelopeText", "hint", "openButton", "windowName", "question", "yes", "no", "noTexts", "happyTitle",
+    "readButton", "letterTitle", "letter", "signature", "photosTitle", "photos", "music"];
+  names.forEach(n => SETTINGS[n] = "");
+  let current = null;
+  document.getElementById("texts").textContent.split(/\r?\n/).forEach(line => {
+    const m = line.trim().match(/^\[\s*(\w+)\s*\]$/);
+    const name = m && names.find(n => n.toLowerCase() === m[1].toLowerCase());
+    if (name) current = name;
+    else if (current) SETTINGS[current] += line + "\n";
+  });
+  names.forEach(n => SETTINGS[n] = SETTINGS[n].trim());
+  const lines = text => text.split("\n").map(l => l.trim()).filter(Boolean);
+  SETTINGS.noTexts = lines(SETTINGS.noTexts);
+  SETTINGS.photos = lines(SETTINGS.photos).map(l => {
+    const [file, ...caption] = l.split("|");
+    return { file: file.trim(), caption: caption.join("|").trim() };
+  });
+}
 </script>
 
 <style>
