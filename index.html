@@ -315,7 +315,7 @@ sprites.src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfAAAABRCAMAAAAaRQQ
 /* --- Falling hearts --- */
 function heart() {
   const s = document.createElement("span");
-  const time = 5 + Math.random() * 5;
+  const time = 7 + Math.random() * 5;
   s.textContent = "♥";
   s.style.cssText = `left:${Math.random() * 100}%;top:0;font-size:${10 + Math.random() * 18}px;opacity:${.3 + Math.random() * .6};animation-duration:${time}s`;
   $("hearts").append(s);
